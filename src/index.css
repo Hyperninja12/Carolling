@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --color-christmas-green: #0B2B20;
+  --color-christmas-green-deep: #061A13;
+  --color-christmas-green-light: #134232;
+  --color-christmas-red: #C62828;
+  --color-christmas-red-bright: #E53935;
+  --color-christmas-red-dark: #8E1B1B;
+  --color-christmas-gold: #FFD700;
+  --color-christmas-gold-soft: #FFE875;
+  --color-christmas-gold-deep: #C99700;
+  --color-christmas-cream: #FFF8E7;
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #0B2B20;
+    color: #FFF8E7;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.gold-text-glow {
+  text-shadow:
+    0 2px 18px rgba(255, 215, 0, 0.25),
+    0 4px 28px rgba(6, 26, 19, 0.85);
+}
+
+.metallic-gold-ribbon {
+  background: linear-gradient(
+    90deg,
+    #B8860B 0%,
+    #FFD700 28%,
+    #FFF3B0 50%,
+    #FFD700 72%,
+    #B8860B 100%
+  );
+}
