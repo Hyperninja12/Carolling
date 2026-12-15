@@ -9,17 +9,24 @@ import LandingPage from './pages/LandingPage';
 import CarolingPage from './pages/CarolingPage';
 
 const BOKEH_ORBS = [
-  { id: 1, className: 'top-[18%] left-[10%] w-36 h-36 bg-[#FFD700]/10', duration: 9 },
-  { id: 2, className: 'bottom-[16%] right-[8%] w-44 h-44 bg-[#FFD700]/10', duration: 11 },
-  { id: 3, className: 'top-[55%] left-[6%] w-28 h-28 bg-[#C62828]/15 hidden sm:block', duration: 10 },
-  { id: 4, className: 'top-[24%] right-[12%] w-32 h-32 bg-[#1B5E46]/30 hidden sm:block', duration: 12 },
+  {
+    id: 1,
+    className: 'top-[18%] left-[8%] w-48 h-48',
+    background: 'radial-gradient(circle, rgba(255, 215, 0, 0.14) 0%, transparent 70%)',
+    duration: '9s',
+  },
+  {
+    id: 2,
+    className: 'bottom-[14%] right-[6%] w-56 h-56',
+    background: 'radial-gradient(circle, rgba(255, 215, 0, 0.12) 0%, transparent 70%)',
+    duration: '11s',
+  },
 ];
 
 export default function App() {
   const shouldReduceMotion = useReducedMotion();
   const [stage, setStage] = useState('landing'); // 'landing' | 'video' | 'caroling'
   const [isPlaying, setIsPlaying] = useState(false);
-  const [audioTime, setAudioTime] = useState(0);
   const [needsSoundUnlock, setNeedsSoundUnlock] = useState(false);
   const [audioError, setAudioError] = useState(false);
   const [showAfterVideoPopup, setShowAfterVideoPopup] = useState(false);
@@ -54,7 +61,6 @@ export default function App() {
       audio.currentTime = 0;
     }
     setIsPlaying(false);
-    setAudioTime(0);
     setNeedsSoundUnlock(false);
   }, []);
 
@@ -66,7 +72,6 @@ export default function App() {
       try {
         if (resetTime) {
           audio.currentTime = 0;
-          setAudioTime(0);
         }
         audio.muted = false;
         audio.volume = introVolume;
@@ -196,25 +201,17 @@ export default function App() {
         }}
       />
 
-      {/* Soft drifting golden bokeh glow orbs */}
+      {/* Soft drifting golden bokeh glow orbs (GPU-only radial gradients) */}
       <div aria-hidden="true" className="fixed inset-0 pointer-events-none overflow-hidden">
         {BOKEH_ORBS.map((orb) => (
-          <motion.div
+          <div
             key={orb.id}
-            className={`absolute rounded-full blur-3xl ${orb.className}`}
-            animate={
-              shouldReduceMotion
-                ? undefined
-                : {
-                    y: [0, -18, 0],
-                    scale: [1, 1.08, 1],
-                    opacity: [0.65, 1, 0.65],
-                  }
-            }
-            transition={{
-              duration: orb.duration,
-              repeat: Infinity,
-              ease: 'easeInOut',
+            className={`absolute rounded-full ${orb.className} ${
+              shouldReduceMotion ? '' : 'animate-bokeh-drift'
+            }`}
+            style={{
+              background: orb.background,
+              '--bokeh-duration': orb.duration,
             }}
           />
         ))}
@@ -259,7 +256,6 @@ export default function App() {
             }
           }}
           onPause={() => setIsPlaying(false)}
-          onTimeUpdate={(e) => setAudioTime(e.currentTarget.currentTime || 0)}
           onError={() => {
             setIsPlaying(false);
             setAudioError(true);
@@ -294,14 +290,14 @@ export default function App() {
           }
           whileHover={shouldReduceMotion ? undefined : { scale: 1.04 }}
           whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
-          className={`fixed top-12 right-3 sm:top-14 sm:right-6 z-50 inline-flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-full backdrop-blur-md text-xs sm:text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD700] ${
+          className={`fixed top-12 right-3 sm:top-14 sm:right-6 z-50 inline-flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-full sm:backdrop-blur-md text-xs sm:text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD700] ${
             audioError
-              ? 'border border-white/15 bg-[#061A13]/75 text-[#FFF8E7]/60'
+              ? 'border border-white/15 bg-[#061A13]/90 sm:bg-[#061A13]/75 text-[#FFF8E7]/60'
               : isPlaying
-                ? 'border border-[#FFD700]/70 bg-[#061A13]/85 text-[#FFE875] shadow-[0_0_20px_rgba(255,215,0,0.28)]'
+                ? 'border border-[#FFD700]/70 bg-[#061A13]/92 sm:bg-[#061A13]/85 text-[#FFE875] shadow-[0_0_20px_rgba(255,215,0,0.28)]'
                 : needsSoundUnlock
-                  ? 'border border-[#FFD700] bg-[#061A13]/90 text-[#FFE875] shadow-[0_0_22px_rgba(255,215,0,0.38)]'
-                  : 'border border-[#FFD700]/45 bg-[#061A13]/80 text-[#FFF8E7] shadow-[0_6px_18px_rgba(0,0,0,0.35)] hover:border-[#FFD700]/75'
+                  ? 'border border-[#FFD700] bg-[#061A13]/95 sm:bg-[#061A13]/90 text-[#FFE875] shadow-[0_0_22px_rgba(255,215,0,0.38)]'
+                  : 'border border-[#FFD700]/45 bg-[#061A13]/90 sm:bg-[#061A13]/80 text-[#FFF8E7] shadow-[0_6px_18px_rgba(0,0,0,0.35)] hover:border-[#FFD700]/75'
           }`}
         >
           {audioError ? (
@@ -466,7 +462,7 @@ export default function App() {
           <CarolingPage
             key="caroling"
             isMusicPlaying={isPlaying}
-            audioTime={audioTime}
+            audioRef={audioRef}
             onReplayIntro={handleReplayIntro}
             onRewatchVideo={handleRewatchVideo}
           />

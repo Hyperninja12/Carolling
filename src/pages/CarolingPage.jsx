@@ -7,7 +7,7 @@ import { WishingLanternSky } from '../components/WishingLanterns';
 
 export default function CarolingPage({
   isMusicPlaying = false,
-  audioTime = 0,
+  audioRef,
   onReplayIntro,
   onRewatchVideo,
 }) {
@@ -51,7 +51,7 @@ export default function CarolingPage({
         <div className="flex items-center justify-center gap-2.5 mb-2" aria-hidden="true">
           <span className="h-px w-10 sm:w-16 bg-gradient-to-r from-transparent to-[#FFD700]/75" />
           <span className="w-2 h-2 rounded-full bg-[#E53935] shadow-[0_0_8px_rgba(229,57,53,0.85)]" />
-          <Sparkles className="w-4 h-4 text-[#FFD700] drop-shadow-[0_0_8px_rgba(255,215,0,0.8)]" />
+          <Sparkles className="w-4 h-4 text-[#FFD700]" />
           <span className="w-2 h-2 rounded-full bg-[#E53935] shadow-[0_0_8px_rgba(229,57,53,0.85)]" />
           <span className="h-px w-10 sm:w-16 bg-gradient-to-l from-transparent to-[#FFD700]/75" />
         </div>
@@ -69,12 +69,7 @@ export default function CarolingPage({
             ✦
           </motion.span>
 
-          <h1
-            className="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight bg-gradient-to-b from-[#FFFDF7] via-[#FFE875] to-[#D4AF37] bg-clip-text text-transparent"
-            style={{
-              filter: 'drop-shadow(0 4px 20px rgba(255, 215, 0, 0.35))',
-            }}
-          >
+          <h1 className="font-display gold-text-glow text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight bg-gradient-to-b from-[#FFFDF7] via-[#FFE875] to-[#D4AF37] bg-clip-text text-transparent">
             Merry Christmas!
           </h1>
 
@@ -93,7 +88,7 @@ export default function CarolingPage({
         {/* Decorative golden curved ribbon flourish underneath */}
         <svg
           viewBox="0 0 280 26"
-          className="w-56 sm:w-72 h-auto mt-1 overflow-visible drop-shadow-[0_2px_10px_rgba(255,215,0,0.4)]"
+          className="w-56 sm:w-72 h-auto mt-1 overflow-visible"
           aria-hidden="true"
         >
           <defs>
@@ -127,7 +122,7 @@ export default function CarolingPage({
       </div>
 
       {/* Time-synced karaoke lyrics for Wish Ko Sa Pasko */}
-      <SyncedLyrics currentTime={audioTime} isMusicPlaying={isMusicPlaying} />
+      <SyncedLyrics audioRef={audioRef} isMusicPlaying={isMusicPlaying} />
 
       {/* Subtle bottom-pinned replay controls */}
       <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2.5">
@@ -137,7 +132,7 @@ export default function CarolingPage({
             onClick={onRewatchVideo}
             whileHover={shouldReduceMotion ? undefined : { scale: 1.04 }}
             whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#FFD700]/45 bg-[#061A13]/80 backdrop-blur-md hover:border-[#FFD700]/80 text-xs font-medium text-[#FFE875] shadow-[0_8px_22px_rgba(0,0,0,0.4)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD700]"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#FFD700]/45 bg-[#061A13]/90 sm:bg-[#061A13]/80 sm:backdrop-blur-md hover:border-[#FFD700]/80 text-xs font-medium text-[#FFE875] shadow-[0_8px_22px_rgba(0,0,0,0.4)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD700]"
           >
             <Film className="w-3.5 h-3.5" />
             <span>Watch Video</span>
@@ -150,7 +145,7 @@ export default function CarolingPage({
             onClick={onReplayIntro}
             whileHover={shouldReduceMotion ? undefined : { scale: 1.04 }}
             whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#FFD700]/45 bg-[#061A13]/80 backdrop-blur-md hover:border-[#FFD700]/80 text-xs font-medium text-[#FFE875] shadow-[0_8px_22px_rgba(0,0,0,0.4)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD700]"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#FFD700]/45 bg-[#061A13]/90 sm:bg-[#061A13]/80 sm:backdrop-blur-md hover:border-[#FFD700]/80 text-xs font-medium text-[#FFE875] shadow-[0_8px_22px_rgba(0,0,0,0.4)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD700]"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Replay</span>

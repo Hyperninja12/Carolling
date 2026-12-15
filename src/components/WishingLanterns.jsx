@@ -1,24 +1,21 @@
-import { useId, useRef, useState } from 'react';
+import { memo, useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Sparkles } from 'lucide-react';
 import christmasConfig from '../config/christmasConfig';
 
 const AMBIENT_LANTERNS = [
-  { id: 'al-1', left: '7%', size: 34, duration: 20, delay: -4, sway: 18, opacity: 0.65, mobile: true },
-  { id: 'al-2', left: '19%', size: 46, duration: 24, delay: -14, sway: -22, opacity: 0.8, mobile: false },
-  { id: 'al-3', left: '31%', size: 28, duration: 18, delay: -9, sway: 14, opacity: 0.55, mobile: true },
-  { id: 'al-4', left: '44%', size: 52, duration: 26, delay: -20, sway: -16, opacity: 0.72, mobile: false },
-  { id: 'al-5', left: '58%', size: 36, duration: 21, delay: -6, sway: 20, opacity: 0.68, mobile: true },
-  { id: 'al-6', left: '70%', size: 44, duration: 23, delay: -17, sway: -24, opacity: 0.78, mobile: false },
-  { id: 'al-7', left: '81%', size: 30, duration: 19, delay: -11, sway: 16, opacity: 0.6, mobile: true },
-  { id: 'al-8', left: '91%', size: 40, duration: 22, delay: -2, sway: -18, opacity: 0.7, mobile: true },
-  { id: 'al-9', left: '14%', size: 26, duration: 17, delay: -12, sway: 12, opacity: 0.48, mobile: false },
+  { id: 'al-1', left: '8%', size: 34, duration: 20, delay: -4, sway: 16, opacity: 0.65 },
+  { id: 'al-2', left: '26%', size: 30, duration: 18, delay: -9, sway: -14, opacity: 0.58 },
+  { id: 'al-3', left: '56%', size: 36, duration: 21, delay: -6, sway: 18, opacity: 0.68 },
+  { id: 'al-4', left: '82%', size: 32, duration: 19, delay: -11, sway: -16, opacity: 0.62 },
+  { id: 'al-5', left: '18%', size: 46, duration: 24, delay: -14, sway: -20, opacity: 0.78 },
+  { id: 'al-6', left: '44%', size: 48, duration: 25, delay: -19, sway: 16, opacity: 0.72 },
+  { id: 'al-7', left: '72%', size: 42, duration: 23, delay: -17, sway: -22, opacity: 0.76 },
 ];
 
 const SHOOTING_STARS = [
-  { id: 'ss-1', top: '9%', left: '12%', delay: 1.5, repeatDelay: 6.5, duration: 1.15 },
-  { id: 'ss-2', top: '18%', left: '54%', delay: 4.8, repeatDelay: 8.5, duration: 1.05 },
-  { id: 'ss-3', top: '26%', left: '28%', delay: 8.2, repeatDelay: 10.5, duration: 1.2 },
+  { id: 'ss-1', top: '10%', left: '12%', delay: 1.5, cycle: 7.8 },
+  { id: 'ss-2', top: '20%', left: '52%', delay: 5.0, cycle: 9.5 },
 ];
 
 function SkyLanternSvg({ className = 'w-10 h-14' }) {
@@ -106,8 +103,20 @@ function playWishChime(audioCtxRef) {
   }
 }
 
-export function WishingLanternSky({ isMusicPlaying = false, releasedLanterns = [] }) {
+function WishingLanternSkyComponent({ isMusicPlaying = false, releasedLanterns = [] }) {
   const shouldReduceMotion = useReducedMotion();
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 640);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const visibleLanterns = isMobile ? AMBIENT_LANTERNS.slice(0, 4) : AMBIENT_LANTERNS;
+  const visibleStars = isMobile ? SHOOTING_STARS.slice(0, 1) : SHOOTING_STARS;
 
   return (
     <div
@@ -115,23 +124,15 @@ export function WishingLanternSky({ isMusicPlaying = false, releasedLanterns = [
       aria-hidden="true"
     >
       {!shouldReduceMotion &&
-        SHOOTING_STARS.map((star) => (
-          <motion.div
+        visibleStars.map((star) => (
+          <div
             key={star.id}
-            className="absolute flex items-center"
-            style={{ top: star.top, left: star.left, rotate: '24deg' }}
-            initial={{ x: '-10vw', y: '-6vh', opacity: 0 }}
-            animate={{
-              x: ['-10vw', '52vw'],
-              y: ['-6vh', '22vh'],
-              opacity: [0, 1, 0.9, 0],
-            }}
-            transition={{
-              duration: star.duration,
-              delay: star.delay,
-              repeat: Infinity,
-              repeatDelay: star.repeatDelay,
-              ease: 'easeOut',
+            className="absolute flex items-center animate-shooting-star"
+            style={{
+              top: star.top,
+              left: star.left,
+              '--star-delay': `${star.delay}s`,
+              '--star-cycle': `${star.cycle}s`,
             }}
           >
             <span
@@ -141,18 +142,16 @@ export function WishingLanternSky({ isMusicPlaying = false, releasedLanterns = [
                   'linear-gradient(90deg, rgba(255,215,0,0) 0%, rgba(255,215,0,0.65) 65%, #FFFFFF 100%)',
               }}
             />
-            <span className="w-2 h-2 rounded-full bg-white shadow-[0_0_12px_#FFD700]" />
-          </motion.div>
+            <span className="w-2 h-2 rounded-full bg-white" />
+          </div>
         ))}
 
-      {AMBIENT_LANTERNS.map((lantern, index) => {
-        const visibilityClass = lantern.mobile ? 'block' : 'hidden sm:block';
-
+      {visibleLanterns.map((lantern, index) => {
         if (shouldReduceMotion) {
           return (
             <div
               key={lantern.id}
-              className={`absolute ${visibilityClass}`}
+              className="absolute"
               style={{
                 left: lantern.left,
                 top: `${12 + ((index * 13) % 72)}%`,
@@ -165,50 +164,23 @@ export function WishingLanternSky({ isMusicPlaying = false, releasedLanterns = [
           );
         }
 
+        const effectiveDuration = isMusicPlaying ? lantern.duration * 0.88 : lantern.duration;
+
         return (
-          <motion.div
+          <div
             key={lantern.id}
-            className={`absolute top-0 ${visibilityClass}`}
+            className="absolute top-0 animate-lantern-float"
             style={{
               left: lantern.left,
               width: lantern.size,
-            }}
-            initial={{ y: '108vh', x: 0, opacity: 0 }}
-            animate={{
-              y: ['108vh', '-18vh'],
-              x: [0, lantern.sway, -lantern.sway * 0.55, lantern.sway * 0.3, 0],
-              rotate: [-3, 3, -2, 2, -3],
-              opacity: [0, lantern.opacity, lantern.opacity, 0],
-            }}
-            transition={{
-              y: {
-                duration: isMusicPlaying ? lantern.duration * 0.88 : lantern.duration,
-                repeat: Infinity,
-                ease: 'linear',
-                delay: lantern.delay,
-              },
-              x: {
-                duration: lantern.duration * 0.75,
-                repeat: Infinity,
-                ease: 'easeInOut',
-                delay: lantern.delay,
-              },
-              rotate: {
-                duration: 5.5,
-                repeat: Infinity,
-                ease: 'easeInOut',
-              },
-              opacity: {
-                duration: lantern.duration,
-                repeat: Infinity,
-                ease: 'linear',
-                delay: lantern.delay,
-                times: [0, 0.12, 0.88, 1],
-              },
+              '--lantern-duration': `${effectiveDuration}s`,
+              '--lantern-delay': `${lantern.delay}s`,
+              '--lantern-sway': `${lantern.sway}px`,
+              '--lantern-opacity': lantern.opacity,
             }}
           >
             <SkyLanternSvg className="w-full h-auto" />
-          </motion.div>
+          </div>
         );
       })}
 
@@ -240,11 +212,11 @@ export function WishingLanternSky({ isMusicPlaying = false, releasedLanterns = [
               times: shouldReduceMotion ? [0, 0.25, 1] : [0, 0.12, 0.85, 1],
             }}
           >
-            <div className="w-14 sm:w-16 drop-shadow-[0_0_24px_rgba(255,215,0,0.85)]">
+            <div className="w-14 sm:w-16">
               <SkyLanternSvg className="w-full h-auto" />
             </div>
             {lantern.text && (
-              <span className="mt-1 px-3 py-1 rounded-full border border-[#FFD700]/60 bg-[#061A13]/85 backdrop-blur-sm text-[11px] sm:text-xs font-medium text-[#FFE875] shadow-[0_6px_18px_rgba(0,0,0,0.45)] whitespace-nowrap max-w-[200px] truncate">
+              <span className="mt-1 px-3 py-1 rounded-full border border-[#FFD700]/60 bg-[#061A13]/90 text-[11px] sm:text-xs font-medium text-[#FFE875] shadow-[0_6px_18px_rgba(0,0,0,0.45)] whitespace-nowrap max-w-[200px] truncate">
                 ✨ {lantern.text}
               </span>
             )}
@@ -254,6 +226,8 @@ export function WishingLanternSky({ isMusicPlaying = false, releasedLanterns = [
     </div>
   );
 }
+
+export const WishingLanternSky = memo(WishingLanternSkyComponent);
 
 export function WishingLanternCard({ onReleaseWish, wishCount = 0 }) {
   const shouldReduceMotion = useReducedMotion();
@@ -280,7 +254,7 @@ export function WishingLanternCard({ onReleaseWish, wishCount = 0 }) {
       initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.65, delay: 0.2, ease: 'easeOut' }}
-      className="w-full rounded-3xl border border-[#FFD700]/35 bg-[#061A13]/72 backdrop-blur-md p-6 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.42),0_0_30px_rgba(255,215,0,0.08)]"
+      className="w-full rounded-3xl border border-[#FFD700]/35 bg-[#061A13]/85 sm:backdrop-blur-md p-6 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.42),0_0_30px_rgba(255,215,0,0.08)]"
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
@@ -331,4 +305,3 @@ export function WishingLanternCard({ onReleaseWish, wishCount = 0 }) {
     </motion.section>
   );
 }
-

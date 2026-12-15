@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
 
 const FIREWORK_COLORS = [
@@ -17,7 +17,7 @@ const STATIC_STARBURSTS = [
   { x: 0.74, y: 0.36, color: '#4ADE80' },
 ];
 
-export default function Fireworks({ isActive = true }) {
+function Fireworks({ isActive = true }) {
   const shouldReduceMotion = useReducedMotion();
   const canvasRef = useRef(null);
 
@@ -30,12 +30,14 @@ export default function Fireworks({ isActive = true }) {
 
     let width = window.innerWidth;
     let height = window.innerHeight;
+    let isMobile = width < 640;
     let animationId = null;
 
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      isMobile = width < 640;
+      const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -70,23 +72,23 @@ export default function Fireworks({ isActive = true }) {
     const particles = [];
 
     const spawnBurst = (x, y, color) => {
-      const count = width < 640 ? 36 : 50;
+      const count = isMobile ? 22 : 42;
       const secondaryColor =
         FIREWORK_COLORS[(FIREWORK_COLORS.indexOf(color) + 1) % FIREWORK_COLORS.length];
 
       for (let i = 0; i < count; i += 1) {
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
-        const speed = 1.6 + Math.random() * 4.1;
+        const speed = 1.6 + Math.random() * 4.0;
         particles.push({
           x,
           y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           alpha: 1,
-          decay: 0.012 + Math.random() * 0.012,
-          radius: 1.5 + Math.random() * 2.1,
+          decay: isMobile ? 0.018 + Math.random() * 0.014 : 0.013 + Math.random() * 0.012,
+          radius: 1.5 + Math.random() * 2.0,
           color: i % 4 === 0 ? secondaryColor : color,
-          twinkle: Math.random() > 0.45,
+          twinkle: Math.random() > 0.5,
         });
       }
     };
@@ -98,31 +100,38 @@ export default function Fireworks({ isActive = true }) {
       rockets.push({
         x: startX,
         y: height * 0.92,
-        vx: (Math.random() - 0.5) * 1.4,
-        vy: -(7.2 + Math.random() * 3.2),
+        vx: (Math.random() - 0.5) * 1.3,
+        vy: -(7.2 + Math.random() * 3.0),
         targetY,
         color,
       });
     };
 
-    // Immediate celebratory bursts on entry
     launchRocket();
-    const initialBurstTimer = setTimeout(launchRocket, 320);
+    const initialBurstTimer = setTimeout(launchRocket, 360);
 
     let lastLaunchAt = performance.now();
-    let nextInterval = 1150 + Math.random() * 650;
+    let lastFrameAt = performance.now();
+    let nextInterval = isMobile ? 1650 + Math.random() * 650 : 1150 + Math.random() * 650;
 
     const tick = (now) => {
-      // Fade previous frame cleanly on transparent canvas without painting black
+      animationId = window.requestAnimationFrame(tick);
+
+      // Cap mobile canvas fireworks to ~30fps to save phone GPU/battery
+      if (isMobile && now - lastFrameAt < 32) {
+        return;
+      }
+      lastFrameAt = now;
+
       ctx.globalCompositeOperation = 'destination-out';
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+      ctx.fillStyle = isMobile ? 'rgba(0, 0, 0, 0.25)' : 'rgba(0, 0, 0, 0.2)';
       ctx.fillRect(0, 0, width, height);
       ctx.globalCompositeOperation = 'lighter';
 
       if (now - lastLaunchAt >= nextInterval) {
         launchRocket();
         lastLaunchAt = now;
-        nextInterval = 1050 + Math.random() * 750;
+        nextInterval = isMobile ? 1550 + Math.random() * 750 : 1100 + Math.random() * 700;
       }
 
       for (let i = rockets.length - 1; i >= 0; i -= 1) {
@@ -132,7 +141,7 @@ export default function Fireworks({ isActive = true }) {
         r.vy += 0.06;
 
         ctx.beginPath();
-        ctx.arc(r.x, r.y, 2.3, 0, Math.PI * 2);
+        ctx.arc(r.x, r.y, 2.2, 0, Math.PI * 2);
         ctx.fillStyle = '#FFF8E7';
         ctx.fill();
 
@@ -164,7 +173,6 @@ export default function Fireworks({ isActive = true }) {
       }
 
       ctx.globalAlpha = 1;
-      animationId = window.requestAnimationFrame(tick);
     };
 
     animationId = window.requestAnimationFrame(tick);
@@ -187,3 +195,5 @@ export default function Fireworks({ isActive = true }) {
     />
   );
 }
+
+export default memo(Fireworks);

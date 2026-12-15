@@ -47,3 +47,120 @@
     #B8860B 100%
   );
 }
+
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -8vh, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--flake-opacity, 0.7);
+  }
+  50% {
+    transform: translate3d(var(--flake-sway, 14px), 50vh, 0);
+  }
+  88% {
+    opacity: var(--flake-opacity, 0.7);
+  }
+  100% {
+    transform: translate3d(calc(var(--flake-sway, 14px) * -0.4), 108vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes lanternFloat {
+  0% {
+    transform: translate3d(0, 108vh, 0) rotate(-2.5deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--lantern-opacity, 0.7);
+  }
+  50% {
+    transform: translate3d(var(--lantern-sway, 16px), 45vh, 0) rotate(2.5deg);
+  }
+  88% {
+    opacity: var(--lantern-opacity, 0.7);
+  }
+  100% {
+    transform: translate3d(calc(var(--lantern-sway, 16px) * -0.4), -18vh, 0) rotate(-2deg);
+    opacity: 0;
+  }
+}
+
+@keyframes bulbTwinkle {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.07);
+  }
+}
+
+@keyframes bokehDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate3d(0, -16px, 0) scale(1.06);
+    opacity: 0.95;
+  }
+}
+
+@keyframes shootingStar {
+  0% {
+    transform: translate3d(-10vw, -6vh, 0) rotate(24deg);
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  18% {
+    transform: translate3d(48vw, 20vh, 0) rotate(24deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(48vw, 20vh, 0) rotate(24deg);
+    opacity: 0;
+  }
+}
+
+.animate-snowfall {
+  animation: snowfall var(--flake-duration, 14s) linear var(--flake-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.animate-lantern-float {
+  animation: lanternFloat var(--lantern-duration, 21s) linear var(--lantern-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.animate-bulb-twinkle {
+  animation: bulbTwinkle var(--bulb-duration, 2.2s) ease-in-out var(--bulb-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.animate-bokeh-drift {
+  animation: bokehDrift var(--bokeh-duration, 10s) ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-shooting-star {
+  animation: shootingStar var(--star-cycle, 8s) ease-out var(--star-delay, 1.5s) infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-snowfall,
+  .animate-lantern-float,
+  .animate-bulb-twinkle,
+  .animate-bokeh-drift,
+  .animate-shooting-star {
+    animation: none !important;
+  }
+}

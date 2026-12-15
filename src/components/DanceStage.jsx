@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Music } from 'lucide-react';
 import christmasConfig from '../config/christmasConfig';
@@ -19,7 +19,7 @@ function shuffleArray(items) {
   return copy;
 }
 
-export default function DanceStage({ isMusicPlaying = false }) {
+function DanceStage({ isMusicPlaying = false }) {
   const shouldReduceMotion = useReducedMotion();
   const stageConfig = christmasConfig.caroling.danceStage;
   const allDancers = useMemo(() => stageConfig?.dancers || [], [stageConfig]);
@@ -150,7 +150,7 @@ export default function DanceStage({ isMusicPlaying = false }) {
               repeat: isCheering ? 0 : Infinity,
               ease: 'easeInOut',
             }}
-            className="relative inline-flex items-center justify-center cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD700] rounded-3xl drop-shadow-[0_18px_38px_rgba(0,0,0,0.68)]"
+            className="relative inline-flex items-center justify-center cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD700] rounded-3xl"
           >
             {isCheering && !shouldReduceMotion && (
               <>
@@ -158,7 +158,7 @@ export default function DanceStage({ isMusicPlaying = false }) {
                   <motion.span
                     key={`${item.id}-${cheerKey}`}
                     aria-hidden="true"
-                    className="absolute left-1/2 top-1/2 text-xl sm:text-2xl pointer-events-none z-30 drop-shadow-[0_0_8px_rgba(255,215,0,0.9)]"
+                    className="absolute left-1/2 top-1/2 text-xl sm:text-2xl pointer-events-none z-30"
                     initial={{ x: '-50%', y: '-50%', scale: 0.4, opacity: 0 }}
                     animate={{
                       x: `calc(-50% + ${item.x}px)`,
@@ -179,10 +179,11 @@ export default function DanceStage({ isMusicPlaying = false }) {
                 <Music className="w-12 h-12" />
               </div>
             ) : (
-              <div className="inline-flex overflow-hidden rounded-3xl">
+              <div className="inline-flex overflow-hidden rounded-3xl shadow-[0_16px_36px_rgba(0,0,0,0.65)]">
                 <img
                   src={activeDancer.src}
                   alt={activeDancer.name}
+                  decoding="async"
                   onLoad={(e) => handleImageLoad(activeDancer.id, e)}
                   onError={() =>
                     setFailedIds((prev) => ({ ...prev, [activeDancer.id]: true }))
@@ -197,3 +198,5 @@ export default function DanceStage({ isMusicPlaying = false }) {
     </section>
   );
 }
+
+export default memo(DanceStage);
