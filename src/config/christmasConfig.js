@@ -104,13 +104,13 @@ export const christmasConfig = {
     },
     aguinaldo: {
       badge: '🎄 PAMASKO TIME!',
-      adTitle: 'Nagustuhan mo ba ang caroling?',
-      adSubtitle: 'Tap the basket para sa Aguinaldo!',
-      basketButtonLabel: 'Tap Basket for Aguinaldo',
+      adTitle: 'Mo hatag ka og buto ng likod nimo!',
+      adSubtitle: 'Send na dayonnnnnn',
+      basketButtonLabel: 'pindota niiiii',
       qrTitle: 'GCash Aguinaldo 💙',
       accountName: 'AMGP',
       gcashNumber: '', // Optional: add your GCash number (e.g. '0917 123 4567') to show a 1-tap Copy button
-      thankYouText: 'Maraming salamat po! Merry Christmas! 🎄✨',
+      thankYouText: 'Daghang salamat po! Merry Christmas! 🎄✨',
       qrImage: gcashQrImage,
     },
   },

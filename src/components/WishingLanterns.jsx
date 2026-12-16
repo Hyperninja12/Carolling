@@ -77,7 +77,7 @@ function playWishChime(audioCtxRef) {
     }
     const ctx = audioCtxRef.current;
     if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
+      ctx.resume().catch(() => { });
     }
 
     const now = ctx.currentTime;
@@ -199,11 +199,11 @@ function WishingLanternSkyComponent({ isMusicPlaying = false, releasedLanterns =
               shouldReduceMotion
                 ? { y: '35vh', opacity: [0, 1, 0] }
                 : {
-                    y: ['95vh', '-22vh'],
-                    x: [0, lantern.sway, -lantern.sway * 0.6, lantern.sway * 0.3],
-                    scale: [0.75, 1.08, 0.92],
-                    opacity: [0, 1, 1, 0],
-                  }
+                  y: ['95vh', '-22vh'],
+                  x: [0, lantern.sway, -lantern.sway * 0.6, lantern.sway * 0.3],
+                  scale: [0.75, 1.08, 0.92],
+                  opacity: [0, 1, 1, 0],
+                }
             }
             exit={{ opacity: 0 }}
             transition={{
