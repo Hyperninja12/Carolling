@@ -34,6 +34,13 @@ const catBandDancers = Object.entries(catBandModules).map(([path, src], index) =
   };
 });
 
+const gcashQrModules = import.meta.glob(
+  '../assets/gcash/*.{png,PNG,jpg,JPG,jpeg,JPEG,webp,WEBP}',
+  { eager: true, import: 'default' }
+);
+
+const gcashQrImage = Object.values(gcashQrModules)[0] || null;
+
 /**
  * Centralized configuration for "Open My Christmas Gift".
  * Edit recipient details, messages, and media paths here without touching components.
@@ -94,6 +101,17 @@ export const christmasConfig = {
       videoSrc: namamaskoPoVideo,
       autoPlayOnOpen: true,
       afterVideoPopup: 'Mamasko ko po',
+    },
+    aguinaldo: {
+      badge: '🎄 PAMASKO TIME!',
+      adTitle: 'Nagustuhan mo ba ang caroling?',
+      adSubtitle: 'Tap the basket para sa Aguinaldo!',
+      basketButtonLabel: 'Tap Basket for Aguinaldo',
+      qrTitle: 'GCash Aguinaldo 💙',
+      accountName: 'AMGP',
+      gcashNumber: '', // Optional: add your GCash number (e.g. '0917 123 4567') to show a 1-tap Copy button
+      thankYouText: 'Maraming salamat po! Merry Christmas! 🎄✨',
+      qrImage: gcashQrImage,
     },
   },
 

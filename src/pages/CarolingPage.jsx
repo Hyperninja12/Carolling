@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { Film, RotateCcw, Sparkles } from 'lucide-react';
+import AguinaldoPopup from '../components/AguinaldoPopup';
 import DanceStage from '../components/DanceStage';
 import Fireworks from '../components/Fireworks';
 import SyncedLyrics from '../components/SyncedLyrics';
@@ -123,6 +124,9 @@ export default function CarolingPage({
 
       {/* Time-synced karaoke lyrics for Wish Ko Sa Pasko */}
       <SyncedLyrics audioRef={audioRef} isMusicPlaying={isMusicPlaying} />
+
+      {/* End-of-song Aguinaldo Basket ad & GCash QR modal */}
+      <AguinaldoPopup audioRef={audioRef} />
 
       {/* Subtle bottom-pinned replay controls */}
       <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2.5">
