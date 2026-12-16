@@ -142,6 +142,12 @@ function playCoinChime(audioCtxRef) {
 export default function AguinaldoPopup({ audioRef }) {
   const shouldReduceMotion = useReducedMotion();
   const config = christmasConfig.caroling.aguinaldo;
+  const qrExt = /\.jpe?g(?:$|\?)/i.test(config?.qrImage || '')
+    ? 'jpg'
+    : /\.webp(?:$|\?)/i.test(config?.qrImage || '')
+      ? 'webp'
+      : 'png';
+  const qrDownloadName = `gcash-aguinaldo-qr.${qrExt}`;
 
   const [modalView, setModalView] = useState(null); // null | 'basket' | 'qr'
   const [qrLoadError, setQrLoadError] = useState(false);
@@ -361,7 +367,7 @@ export default function AguinaldoPopup({ audioRef }) {
                       {config?.qrImage && !qrLoadError && (
                         <a
                           href={config.qrImage}
-                          download="gcash-aguinaldo-qr.png"
+                          download={qrDownloadName}
                           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-[#005CE6] font-semibold text-xs sm:text-sm shadow-md hover:bg-white/90 transition-colors"
                         >
                           <Download className="w-3.5 h-3.5" />
