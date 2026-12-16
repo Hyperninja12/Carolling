@@ -20,6 +20,20 @@ const folderDancers = Object.entries(danceAssetModules).map(([path, src], index)
   };
 });
 
+const catBandModules = import.meta.glob(
+  '../assets/images/cat/*.{gif,GIF,webp,WEBP,png,PNG,jpg,JPG,jpeg,JPEG}',
+  { eager: true, import: 'default' }
+);
+
+const catBandDancers = Object.entries(catBandModules).map(([path, src], index) => {
+  const fileName = path.split('/').pop() || `cat-band-${index + 1}`;
+  return {
+    id: `cat-band-${index + 1}-${fileName}`,
+    name: `Cat Band ${index + 1}`,
+    src,
+  };
+});
+
 /**
  * Centralized configuration for "Open My Christmas Gift".
  * Edit recipient details, messages, and media paths here without touching components.
@@ -71,6 +85,7 @@ export const christmasConfig = {
       subtitle: 'Grooving along to Wish Ko Sa Pasko!',
       batchDurationMs: 5000,
       dancers: folderDancers,
+      sideBand: catBandDancers,
     },
     featuredVideo: {
       title: 'Namamasko Po!',
