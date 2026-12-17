@@ -104,7 +104,7 @@ export const christmasConfig = {
     },
     aguinaldo: {
       badge: '🎄 PAMASKO TIME!',
-      adTitle: 'Mo hatag ka og buto ng likod nimo!',
+      adTitle: 'Mo hatag ka or buto ng likod nimo!',
       adSubtitle: 'Send na dayonnnnnn',
       basketButtonLabel: 'pindota niiiii',
       qrTitle: 'GCash Aguinaldo 💙',
