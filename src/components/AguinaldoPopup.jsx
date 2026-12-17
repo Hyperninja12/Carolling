@@ -197,13 +197,41 @@ export default function AguinaldoPopup({ audioRef }) {
 
   const handleCopyNumber = async () => {
     if (!config?.gcashNumber) return;
+    const numberToCopy = String(config.gcashNumber).replace(/\s+/g, '');
+
+    let copySucceeded = false;
     try {
-      await navigator.clipboard.writeText(config.gcashNumber);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(numberToCopy);
+        copySucceeded = true;
+      }
+    } catch {
+      copySucceeded = false;
+    }
+
+    if (!copySucceeded) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = numberToCopy;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        textarea.style.pointerEvents = 'none';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        textarea.setSelectionRange(0, numberToCopy.length);
+        copySucceeded = document.execCommand('copy');
+        document.body.removeChild(textarea);
+      } catch {
+        copySucceeded = false;
+      }
+    }
+
+    if (copySucceeded) {
       setCopied(true);
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       copyTimerRef.current = setTimeout(() => setCopied(false), 2200);
-    } catch {
-      // Ignore clipboard failure
     }
   };
 
@@ -379,6 +407,7 @@ export default function AguinaldoPopup({ audioRef }) {
                         <button
                           type="button"
                           onClick={handleCopyNumber}
+                          aria-label={`Copy GCash number ${config.gcashNumber}`}
                           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-white/50 bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
                         >
                           {copied ? (
@@ -389,7 +418,7 @@ export default function AguinaldoPopup({ audioRef }) {
                           ) : (
                             <>
                               <Copy className="w-3.5 h-3.5" />
-                              <span>{config.gcashNumber}</span>
+                              <span>Copy {config.gcashNumber}</span>
                             </>
                           )}
                         </button>

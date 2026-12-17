@@ -109,7 +109,7 @@ export const christmasConfig = {
       basketButtonLabel: 'pindota niiiii',
       qrTitle: 'GCash Aguinaldo 💙',
       accountName: 'AMGP',
-      gcashNumber: '', // Optional: add your GCash number (e.g. '0917 123 4567') to show a 1-tap Copy button
+      gcashNumber: '09922629418',
       thankYouText: 'Daghang salamat po! Merry Christmas! 🎄✨',
       qrImage: gcashQrImage,
     },
